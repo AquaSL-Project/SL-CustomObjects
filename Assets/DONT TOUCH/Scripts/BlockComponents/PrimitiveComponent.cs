@@ -21,7 +21,8 @@ public class PrimitiveComponent : SchematicBlock
 
     [Tooltip("Can SCP-106 pass through the object?")]
     public bool Scp106Passable = false;
-
+    public bool GhostlyPassable = false;
+    
     public override BlockType BlockType => BlockType.Primitive;
 
     public override void Compile(SchematicBlockData block)
@@ -33,7 +34,7 @@ public class PrimitiveComponent : SchematicBlock
         if (Visible)
             primitiveFlags |= PrimitiveFlags.Visible;
 
-        if (!Enum.TryParse<PrimitiveType>(tag, true, out var primitiveType))
+        if (!Enum.TryParse<PrimitiveToyType>(tag, true, out var primitiveType))
         {
             Debug.LogError($"Failed to parse tag \"{tag}\". Used default PrimitiveType!", gameObject);
         }
@@ -43,7 +44,8 @@ public class PrimitiveComponent : SchematicBlock
             { "PrimitiveType", primitiveType },
             { "Color", ColorString },
             { "PrimitiveFlags", primitiveFlags },
-            { nameof(Scp106Passable), Scp106Passable }
+            { nameof(Scp106Passable), Scp106Passable },
+            { nameof(GhostlyPassable), GhostlyPassable },
         };
 
         base.Compile(block);
@@ -51,7 +53,7 @@ public class PrimitiveComponent : SchematicBlock
 
     public override void Decompile(ref GameObject gameObject, SchematicBlockData block, Transform parent)
     {
-        PrimitiveType primitiveType = (PrimitiveType)Convert.ToInt32(block.Properties["PrimitiveType"]);
+        PrimitiveToyType primitiveType = (PrimitiveToyType)Convert.ToInt32(block.Properties["PrimitiveType"]);
         PrimitiveComponent primitiveComponent =
             Create<PrimitiveComponent>($"Assets/Resources/Blocks/Primitives/{primitiveType}.prefab");
         gameObject = primitiveComponent.gameObject;
